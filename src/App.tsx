@@ -204,6 +204,16 @@ export default function App() {
   const [showSpawnModal, setShowSpawnModal] = useState(false);
   const [showHowToModal, setShowHowToModal] = useState(false);
   
+  // Real-world human live time clock state
+  const [humanTime, setHumanTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHumanTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+  
   // Cognitive Mind Mode State & Gemini Auto-detection
   const [cognitiveEngineMode, setCognitiveEngineMode] = useState<"ai" | "procedural">("procedural");
   const [isGeminiSupportedOnBackend, setIsGeminiSupportedOnBackend] = useState(false);
@@ -1452,13 +1462,26 @@ export default function App() {
 
         {/* Temporal Stats and Manual */}
         <div className="flex items-center gap-3 sm:gap-6 font-mono text-[9px] sm:text-[10px] text-[#71717a]">
-          <div>
-            <span className="hidden sm:inline">CLOCK: </span>
-            <span className="text-[#fafafa] bg-[#18181b] px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-[#27272a] text-[8px] sm:text-[10px]">
-              D{state.time.day} • {String(state.time.hour).padStart(2, "0")}:00
-            </span>
+          {/* Times container */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-right sm:text-left">
+            {/* Live Human Time */}
+            <div className="flex items-center gap-1.5 justify-end sm:justify-start">
+              <span className="text-zinc-500 text-[8px] font-bold tracking-wider uppercase">My Time:</span>
+              <span className="text-[#d8b4fe] bg-purple-950/20 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-purple-900/40 text-[8px] sm:text-[10px] tabular-nums font-bold">
+                {humanTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
+              </span>
+            </div>
+
+            {/* Simulated Cybrid Time */}
+            <div className="flex items-center gap-1.5 justify-end sm:justify-start">
+              <span className="text-zinc-500 text-[8px] font-bold tracking-wider uppercase">Their Time:</span>
+              <span className="text-emerald-400 bg-emerald-950/20 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded border border-emerald-900/40 text-[8px] sm:text-[10px] tabular-nums font-bold">
+                D{state.time.day} • {String(state.time.hour).padStart(2, "0")}:{String(state.time.minute).padStart(2, "0")}
+              </span>
+            </div>
           </div>
-          <div className="hidden min-[480px]:block">
+          
+          <div className="hidden md:block">
             GEN: <span className="text-[#fafafa]">{state.agents.reduce((acc, curr) => Math.max(acc, curr.generation), 1)}</span>
           </div>
           <button 
